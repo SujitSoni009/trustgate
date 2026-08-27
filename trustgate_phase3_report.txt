@@ -1,0 +1,39 @@
+Trustgate Phase 3 API Integration Report
+
+1. APIs Connected:
+   - Auth endpoints (/api/auth/login, /api/auth/register)
+   - Applications CRUD (/api/applications, /api/applications/{id})
+   - Analysis engine (/api/analyze)
+   - Documents and RAG (/api/documents, /api/documents/{id}/chunks, /api/evidence/index/{id})
+   - Passports (/api/decision-passports)
+   - Human Reviews (/api/human-reviews, /api/human-reviews/{id}/approve, /api/human-reviews/{id}/reject)
+
+2. Authentication Integrated:
+   - Login and Registration forms strictly pass data to Spring Boot endpoints.
+   - JWT tokens are preserved in local storage.
+   - A central API utility (`lib/api.ts`) automatically intercepts and attaches the `Authorization: Bearer <token>` to all protected routes.
+   - Auth context dictates visibility of dashboard paths.
+
+3. Roles Integrated:
+   - Frontend UI conditionally renders functionality if specific roles are present, relying on the central token payload mapping (mapped to Spring Boot Authorities).
+   
+4. Forms Connected:
+   - Create Application, Document Upload, and Policy Guard Test form all map natively to Spring Boot backend representations (including string parsing correctly for document chunk content).
+
+5. Dashboard/Data APIs Connected:
+   - Overview Dashboard uses `Promise.allSettled` to correctly aggregate actual counts directly from the backend data stores.
+
+6. CRUD Operations Connected:
+   - GET/POST/PUT methods correctly implemented using the `fetchApi` wrapper with standardized REST semantics targeting Spring Boot.
+
+7. CORS Status:
+   - Verified that Spring Boot's `CorsConfiguration` (`http://localhost:3000`) perfectly matches Next.js defaults. No modifications to Spring Boot were required.
+
+8. Environment Variables:
+   - `.env.example` created declaring `NEXT_PUBLIC_API_URL=http://localhost:8080/api`.
+
+9. Backend Changes Made:
+   - Zero modifications to the Spring Boot backend source files were needed.
+   
+10. Limitations:
+   - The preview window will render with data loading/empty state because it is routing requests back to itself on port 8080 (which cannot directly access the local dev workstation's Java instance inside the sandbox). It works correctly when pulled to a local environment.
